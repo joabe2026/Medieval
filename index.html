@@ -376,13 +376,14 @@
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbcb63CKbOJCBAPyMRkmg07xmBjIsx_3WtUbOxVB9IkPOHhtiod-zsiiWsEF9lg8KeYpLxLa_3P5RI/pub?output=csv";
         let sourcesData = [];
 
-        async function carregarFontes() {
+                async function carregarFontes() {
             try {
-                const resposta = await fetch(SHEET_CSV_URL + "&t=" + new Date().getTime());
+                // O "&t=" + Date.now() impede o navegador de guardar a planilha em cache
+                const resposta = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
                 const texto = await resposta.text();
                 sourcesData = parseCSV(texto);
-                popularFiltros();       // gera opções dos <select> a partir da planilha
-                atualizarStats();       // atualiza "16 Fontes / 7 Idiomas / I–XIV"
+                popularFiltros();
+                atualizarStats();
                 renderSources();
             } catch (erro) {
                 console.error("Erro ao carregar a planilha:", erro);
