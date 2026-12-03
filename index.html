@@ -376,10 +376,10 @@
         const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbcb63CKbOJCBAPyMRkmg07xmBjIsx_3WtUbOxVB9IkPOHhtiod-zsiiWsEF9lg8KeYpLxLa_3P5RI/pub?output=csv";
         let sourcesData = [];
 
-                async function carregarFontes() {
+                       async function carregarFontes() {
             try {
-                // O "&t=" + Date.now() impede o navegador de guardar a planilha em cache
-                const resposta = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+                // O cache: 'no-store' obriga o navegador a baixar a planilha na hora
+                const resposta = await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
                 const texto = await resposta.text();
                 sourcesData = parseCSV(texto);
                 popularFiltros();
