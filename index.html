@@ -378,7 +378,7 @@
 
         async function carregarFontes() {
             try {
-                const resposta = await fetch(SHEET_CSV_URL);
+                const resposta = await fetch(SHEET_CSV_URL + "&t=" + new Date().getTime());
                 const texto = await resposta.text();
                 sourcesData = parseCSV(texto);
                 popularFiltros();       // gera opções dos <select> a partir da planilha
