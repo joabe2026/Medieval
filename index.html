@@ -259,30 +259,39 @@
                             <i class="fa-solid fa-book text-sm"></i>
                         </div>
                         <div>
-                            <div class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">16</div>
-                            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Fontes</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 p-3 rounded-md bg-white/70 dark:bg-navy-950/50 border border-academic-200 dark:border-navy-800">
-                        <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-accent flex-shrink-0">
-                            <i class="fa-solid fa-globe text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">7</div>
-                            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Tradições</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 p-3 rounded-md bg-white/70 dark:bg-navy-950/50 border border-academic-200 dark:border-navy-800">
-                        <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-accent flex-shrink-0">
-                            <i class="fa-solid fa-calendar text-sm"></i>
-                        </div>
-                        <div>
-                            <div class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">I–XIV</div>
-                            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Séculos</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div id="stat-total-fontes" class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">16</div>
+    <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Fontes</div>
+</div>
+                 <!-- Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7 max-w-2xl mx-auto">
+    <div class="flex items-center gap-3 p-3 rounded-md bg-white/70 dark:bg-navy-950/50 border border-academic-200 dark:border-navy-800">
+        <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-accent flex-shrink-0">
+            <i class="fa-solid fa-book text-sm"></i>
+        </div>
+        <div>
+            <div id="stat-total-fontes" class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">16</div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Fontes</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3 p-3 rounded-md bg-white/70 dark:bg-navy-950/50 border border-academic-200 dark:border-navy-800">
+        <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-accent flex-shrink-0">
+            <i class="fa-solid fa-globe text-sm"></i>
+        </div>
+        <div>
+            <div id="stat-total-idiomas" class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">7</div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Idiomas</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3 p-3 rounded-md bg-white/70 dark:bg-navy-950/50 border border-academic-200 dark:border-navy-800">
+        <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-accent flex-shrink-0">
+            <i class="fa-solid fa-calendar text-sm"></i>
+        </div>
+        <div>
+            <div id="stat-total-seculos" class="font-heading text-lg font-bold text-navy-900 dark:text-slate-100 leading-none">I–XIV</div>
+            <div class="text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Séculos</div>
+        </div>
+    </div>
+</div>
         </section>
 
         <!-- Filters -->
@@ -381,6 +390,8 @@
                 const resposta = await fetch(SHEET_CSV_URL);
                 const texto = await resposta.text();
                 sourcesData = parseCSV(texto);
+                popularFiltros();       // gera opções dos <select> a partir da planilha
+                atualizarStats();       // atualiza "16 Fontes / 7 Idiomas / I–XIV"
                 renderSources();
             } catch (erro) {
                 console.error("Erro ao carregar a planilha:", erro);
@@ -426,6 +437,58 @@
 
                 return obj;
             });
+        }
+
+        /* ================== FILTROS DINÂMICOS ================== */
+        function popularFiltros() {
+            const ordemSeculos = ['séc. I', 'séc. II', 'séc. III', 'séc. IV', 'séc. V',
+                                  'séc. VI', 'séc. VII', 'séc. VIII', 'séc. IX', 'séc. X',
+                                  'séc. XI', 'séc. XII', 'séc. XIII', 'séc. XIV', 'séc. XV'];
+
+            const tipos = [...new Set(sourcesData.map(s => s.type).filter(Boolean))].sort();
+            const seculos = [...new Set(sourcesData.map(s => s.century).filter(Boolean))]
+                .sort((a, b) => ordemSeculos.indexOf(a) - ordemSeculos.indexOf(b));
+            const linguas = [...new Set(sourcesData.map(s => s.language).filter(Boolean))].sort();
+
+            const preencher = (idSelect, valores) => {
+                const sel = document.getElementById(idSelect);
+                while (sel.options.length > 1) sel.remove(1);
+                valores.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v;
+                    opt.textContent = v;
+                    sel.appendChild(opt);
+                });
+            };
+
+            preencher('source-type-filter', tipos);
+            preencher('source-century-filter', seculos);
+            preencher('source-language-filter', linguas);
+        }
+
+        /* ================== STATS DINÂMICOS ================== */
+        function atualizarStats() {
+            const elFontes = document.getElementById('stat-total-fontes');
+            if (elFontes) elFontes.textContent = sourcesData.length;
+
+            const elIdiomas = document.getElementById('stat-total-idiomas');
+            if (elIdiomas) {
+                elIdiomas.textContent = new Set(sourcesData.map(s => s.language).filter(Boolean)).size;
+            }
+
+            const elSeculos = document.getElementById('stat-total-seculos');
+            if (elSeculos) {
+                const ordem = ['séc. I', 'séc. II', 'séc. III', 'séc. IV', 'séc. V',
+                               'séc. VI', 'séc. VII', 'séc. VIII', 'séc. IX', 'séc. X',
+                               'séc. XI', 'séc. XII', 'séc. XIII', 'séc. XIV', 'séc. XV'];
+                const seculosPresentes = [...new Set(sourcesData.map(s => s.century).filter(Boolean))]
+                    .sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b));
+                if (seculosPresentes.length > 0) {
+                    const primeiro = seculosPresentes[0].replace('séc. ', '');
+                    const ultimo = seculosPresentes[seculosPresentes.length - 1].replace('séc. ', '');
+                    elSeculos.textContent = primeiro === ultimo ? primeiro : `${primeiro}–${ultimo}`;
+                }
+            }
         }
 
         /* ================== DARK MODE ================== */
